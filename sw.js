@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='command-relay-shell-1.0.5',PREFIX='command-relay-shell-',ROOT=new URL('./',self.location.href).href,INDEX=new URL('index.html',ROOT).href;
-const assets=['manifest.webmanifest','icon.svg'].map(p=>new URL(p,ROOT).href);
-self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);const res=await fetch(INDEX,{cache:'reload'});if(!res.ok||!(await res.clone().text()).includes('name="relay-build" content="1.0.5"'))throw Error('Deployment not ready');await c.put(INDEX,res);await c.addAll(assets);await self.skipWaiting()})()));
+const CACHE='command-relay-shell-1.0.6',PREFIX='command-relay-shell-',ROOT=new URL('./',self.location.href).href,INDEX=new URL('index.html',ROOT).href;
+const assets=['manifest.webmanifest','servo-icon.png'].map(p=>new URL(p,ROOT).href);
+self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);const res=await fetch(INDEX,{cache:'reload'});if(!res.ok||!(await res.clone().text()).includes('name="relay-build" content="1.0.6"'))throw Error('Deployment not ready');await c.put(INDEX,res);await c.addAll(assets);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k)})()));
 self.addEventListener('fetch',event=>{const req=event.request,u=new URL(req.url);if(req.method!=='GET'||u.origin!==self.location.origin)return;
 if(req.mode==='navigate'&&(u.pathname===new URL(ROOT).pathname||u.pathname===new URL(INDEX).pathname)){event.respondWith((async()=>{try{const res=await fetch(req,{cache:'no-store'});if(!res.ok)throw Error('Network unavailable');const html=await res.clone().text();if(html.includes('name="relay-build"')){try{await (await caches.open(CACHE)).put(INDEX,res.clone())}catch{}}return res}catch{const cached=await (await caches.open(CACHE)).match(INDEX);return cached||new Response('Command Relay needs an initial online load.',{status:503})}})());return}
